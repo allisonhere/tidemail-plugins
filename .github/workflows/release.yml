@@ -1,7 +1,7 @@
 name: Release
 
-# Push a tag such as v0.1.0 to publish every plugin for Linux and macOS
-# (amd64, arm64) plus the catalog.json TideMail reads for Settings -> Plugins.
+# Push a tag such as v0.1.0 to publish every plugin for Linux, macOS and
+# FreeBSD (amd64, arm64) plus the catalog.json TideMail reads for Settings -> Plugins.
 on:
   push:
     tags: ["v*"]
@@ -42,7 +42,7 @@ jobs:
         run: |
           for manifest in plugins/*/plugin.toml; do
             id="$(basename "${manifest%/plugin.toml}")"
-            for goos in linux darwin; do
+            for goos in linux darwin freebsd; do
               for goarch in amd64 arm64; do
                 scripts/package.sh "$id" "$goos" "$goarch" dist
               done

@@ -46,8 +46,8 @@ Bump the `version` in each changed plugin's `plugin.toml`, then push a tag:
 git tag v0.2.0 && git push origin v0.2.0
 ```
 
-The Release workflow tests every plugin, builds Linux and macOS (amd64, arm64)
-tarballs with `scripts/package.sh`, writes `catalog.json` and `SHA256SUMS` with
+The Release workflow tests every plugin, builds Linux, macOS and FreeBSD (amd64,
+arm64) tarballs with `scripts/package.sh`, writes `catalog.json` and `SHA256SUMS` with
 `scripts/catalog`, and publishes them. The catalog format is documented in
 TideMail's
 [distribution.md](https://github.com/allisonhere/tidemail/blob/main/docs/plugins/distribution.md).
