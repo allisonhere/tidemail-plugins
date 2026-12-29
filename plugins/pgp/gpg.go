@@ -231,6 +231,7 @@ type prepareOut struct {
 var hashNames = map[string]string{
 	"1": "pgp-md5", "2": "pgp-sha1", "3": "pgp-ripemd160",
 	"8": "pgp-sha256", "9": "pgp-sha384", "10": "pgp-sha512", "11": "pgp-sha224",
+	"12": "pgp-sha3-256", "14": "pgp-sha3-512",
 }
 
 func prepare(g gpg, in prepareIn, opts options) (prepareOut, error) {

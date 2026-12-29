@@ -124,6 +124,27 @@ func TestDetachedSignAndVerify(t *testing.T) {
 	}
 }
 
+// signedWith is a gpg that reports a signature made with one hash algorithm.
+// GnuPG 2.4 can't sign with SHA-3, so the real one can't be used for it.
+type signedWith string
+
+func (hash signedWith) run([]string, []byte) ([]byte, []statusLine, string, error) {
+	status, rest := splitStatus("[GNUPG:] SIG_CREATED D 22 " + string(hash) + " 00 1700000000 ABCD")
+	return []byte("signature"), status, rest, nil
+}
+
+func TestDetachedSignReportsTheHash(t *testing.T) {
+	in := prepareIn{From: "ann@example.test", Entity: []byte(entity), Sign: true}
+	for hash, want := range map[signedWith]string{"8": "pgp-sha256", "12": "pgp-sha3-256", "14": "pgp-sha3-512"} {
+		if out, err := prepare(hash, in, options{}); err != nil || out.MicAlg != want {
+			t.Errorf("hash %s: micalg = %q, %v, want %q", hash, out.MicAlg, err, want)
+		}
+	}
+	if out, err := prepare(signedWith("99"), in, options{}); err == nil {
+		t.Errorf("unknown hash: accepted as %q", out.MicAlg)
+	}
+}
+
 func TestVerifyWithUnknownKey(t *testing.T) {
 	sender := keyring(t, "Ann <ann@example.test>")
 	signed, err := prepare(real, prepareIn{From: "ann@example.test", Entity: []byte(entity), Sign: true}, options{})

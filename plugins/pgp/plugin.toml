@@ -2,7 +2,7 @@
 # outgoing mail, using your own GnuPG keyring. See README.md.
 id = "pgp"
 name = "PGP (GnuPG)"
-version = "0.1.0"
+version = "0.1.1"
 description = "Decrypt, verify, sign and encrypt mail with GnuPG"
 api = 1
 command = "./tidemail-plugin-pgp"
