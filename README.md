@@ -43,14 +43,27 @@ yourself. The repository never installs or runs anything on its own.
 Bump the `version` in each changed plugin's `plugin.toml`, then push a tag:
 
 ```sh
-git tag v0.2.0 && git push origin v0.2.0
+git tag v0.3.0 && git push origin v0.3.0
 ```
 
 The Release workflow tests every plugin, builds Linux, macOS and FreeBSD (amd64,
 arm64) tarballs with `scripts/package.sh`, writes `catalog.json` and `SHA256SUMS` with
-`scripts/catalog`, and publishes them. The catalog format is documented in
-TideMail's
+`scripts/catalog`, and puts them in a **draft** release. The catalog format is
+documented in TideMail's
 [distribution.md](https://github.com/allisonhere/tidemail/blob/main/docs/plugins/distribution.md).
+
+When the workflow finishes, the maintainer signs and publishes the draft from
+their own computer:
+
+```sh
+scripts/sign-release.sh v0.3.0
+```
+
+It checks the draft against what the workflow built, signs `catalog.json` with
+the release key, uploads `catalog.json.sig`, and publishes. It needs a TideMail
+checkout at `../tidemail` (or `$TIDEMAIL_SRC`) for the list of public keys, and
+GitHub's Immutable releases setting turned on for this repository. Don't publish
+a draft any other way.
 
 ## Included plugins
 
