@@ -1,7 +1,8 @@
 name: Release
 
-# Push a tag such as v0.1.0 to publish every plugin for Linux, macOS and
-# FreeBSD (amd64, arm64) plus the catalog.json TideMail reads for Settings -> Plugins.
+# Push a tag such as v0.1.0 to build every plugin for Linux, macOS and FreeBSD
+# (amd64, arm64) plus the catalog.json TideMail reads for Settings -> Plugins.
+# The release stays a draft until scripts/sign-release.sh signs and publishes it.
 on:
   push:
     tags: ["v*"]
@@ -52,9 +53,18 @@ jobs:
         run: |
           cd scripts/catalog
           go run . -dist ../../dist -plugins ../../plugins -repo "$GITHUB_REPOSITORY" -tag "$GITHUB_REF_NAME"
-      - name: Publish the release
+      # sign-release.sh compares the draft, which can be edited, with these.
+      - name: Keep the catalog and checksums
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-catalog
+          path: |
+            dist/catalog.json
+            dist/SHA256SUMS
+          if-no-files-found: error
+      - name: Create the draft release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" dist/* --title "$GITHUB_REF_NAME" \
+          gh release create "$GITHUB_REF_NAME" dist/* --draft --verify-tag --title "$GITHUB_REF_NAME" \
             --notes "Plugins for TideMail. Install them from Settings -> Plugins -> b inside TideMail."
